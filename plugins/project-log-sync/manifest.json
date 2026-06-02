@@ -1,0 +1,9 @@
+{
+  "id": "project-log-sync",
+  "name": "Project Log Sync",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Sync daily note entries into project log notes.",
+  "author": "YandongHe",
+  "isDesktopOnly": false
+}

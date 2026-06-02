@@ -3,7 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:plugin": "node esbuild.config.mjs production",
+    "dev:plugin": "node esbuild.config.mjs",
     "test": "node --test tests/project-log-sync/*.test.mjs",
     "sync:logs": "node scripts/sync-project-logs.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "obsidian": "^1.13.0",
+    "typescript": "^6.0.3"
   }
 }

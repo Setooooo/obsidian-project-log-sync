@@ -5,12 +5,16 @@
   "scripts": {
     "build:plugin": "node esbuild.config.mjs production",
     "dev:plugin": "node esbuild.config.mjs",
-    "test": "node --test tests/project-log-sync/*.test.mjs",
+    "test": "npm run test:cli && npm run test:plugin",
+    "test:cli": "node --test tests/project-log-sync/*.test.mjs",
+    "test:plugin": "tsx --test tests/plugin-project-log-sync/*.test.ts",
     "sync:logs": "node scripts/sync-project-logs.mjs"
   },
   "devDependencies": {
+    "@types/node": "^25.9.1",
     "esbuild": "^0.28.0",
     "obsidian": "^1.13.0",
+    "tsx": "^4.22.4",
     "typescript": "^6.0.3"
   }
 }

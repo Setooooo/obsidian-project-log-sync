@@ -1,9 +1,14 @@
 import { Notice, Plugin } from "obsidian";
+import { formatSyncNotice } from "./notice";
 import {
   DEFAULT_SETTINGS,
   ProjectLogSyncSettingTab,
   type ProjectLogSyncSettings,
 } from "./settings";
+import {
+  syncCurrentDailyNote,
+  type SyncCurrentDailyNoteOptions,
+} from "./sync";
 
 export default class ProjectLogSyncPlugin extends Plugin {
   settings: ProjectLogSyncSettings = DEFAULT_SETTINGS;
@@ -14,8 +19,13 @@ export default class ProjectLogSyncPlugin extends Plugin {
     this.addCommand({
       id: "sync-current-daily-note",
       name: "Sync current daily note",
-      callback: () => {
-        new Notice("Project Log Sync is installed. Sync logic comes next.");
+      callback: async () => {
+        const report = await syncCurrentDailyNote({
+          app: this.app as unknown as SyncCurrentDailyNoteOptions["app"],
+          activeFile: this.app.workspace.getActiveFile(),
+          settings: this.settings,
+        });
+        new Notice(formatSyncNotice(report));
       },
     });
 

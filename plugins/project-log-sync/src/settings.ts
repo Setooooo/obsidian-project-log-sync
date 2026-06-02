@@ -1,5 +1,5 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
-import ProjectLogSyncPlugin from "./main";
+import type ProjectLogSyncPlugin from "./main";
 
 export interface ProjectLogSyncSettings {
   dailyFolder: string;

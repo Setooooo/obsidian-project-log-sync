@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+.cache/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Obsidian vault state and installed community plugins
+.obsidian/
+!.obsidian/plugins/
+!.obsidian/plugins/project-log-sync/
+!.obsidian/plugins/project-log-sync/manifest.json
+!.obsidian/plugins/project-log-sync/main.js
+!.obsidian/plugins/project-log-sync/styles.css
+
+# Notes and vault content
+*.md
+
+# Keep source code and tests tracked
+!package.json
+!package-lock.json
+!tsconfig.json
+!esbuild.config.mjs
+!scripts/
+!scripts/**
+!tests/
+!tests/**
+!plugins/
+!plugins/**
+
+# Local worktrees
+.worktrees/
+worktrees/

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { PROJECT_LOG_ASSIGNMENT_VIEW_TYPE } from "../../plugins/project-log-sync/src/assignment-constants.ts";
+import { registerProjectLogAssignmentPanel } from "../../plugins/project-log-sync/src/assignment-registration.ts";
 import { formatSyncNotice } from "../../plugins/project-log-sync/src/notice.ts";
 import type { ProjectLogSyncReport } from "../../plugins/project-log-sync/src/sync.ts";
 
@@ -58,4 +60,44 @@ test("formats error report with first error and error count", () => {
     formatSyncNotice(report),
     "Project Log Sync: 2 errors. First: Duplicate heading: 19:46",
   );
+});
+
+test("registers the assignment panel view and open command", async () => {
+  const openedViews: string[] = [];
+  const registeredViews: string[] = [];
+  const commands: { id: string; name: string; callback?: () => unknown }[] = [];
+  const ribbonIcons: string[] = [];
+  const host = {
+    addCommand(command: { id: string; name: string; callback?: () => unknown }) {
+      commands.push(command);
+      return command;
+    },
+    addRibbonIcon(icon: string, title: string) {
+      ribbonIcons.push(`${icon}:${title}`);
+      return {};
+    },
+    registerView(type: string) {
+      registeredViews.push(type);
+    },
+    workspace: {
+      ensureSideLeaf: async (type: string) => {
+        openedViews.push(type);
+        return {};
+      },
+    },
+  };
+
+  registerProjectLogAssignmentPanel(
+    { ...host, app: { workspace: host.workspace } },
+    () => ({}),
+  );
+
+  assert.deepEqual(registeredViews, [PROJECT_LOG_ASSIGNMENT_VIEW_TYPE]);
+  const openCommand = commands.find((command) => command.id === "open-project-log-assignment-panel");
+  assert.equal(openCommand?.name, "Open project log assignment panel");
+
+  await openCommand?.callback?.();
+
+  assert.deepEqual(openedViews, [PROJECT_LOG_ASSIGNMENT_VIEW_TYPE]);
+  assert.deepEqual(ribbonIcons, ["list-checks:Open project log assignment panel"]);
 });

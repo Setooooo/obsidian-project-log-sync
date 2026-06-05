@@ -1,4 +1,9 @@
 import { Notice, Plugin } from "obsidian";
+import { PROJECT_LOG_ASSIGNMENT_VIEW_TYPE } from "./assignment-constants";
+import {
+  ProjectLogAssignmentView,
+} from "./assignment-view";
+import { registerProjectLogAssignmentPanel } from "./assignment-registration";
 import { formatSyncNotice } from "./notice";
 import {
   DEFAULT_SETTINGS,
@@ -15,6 +20,11 @@ export default class ProjectLogSyncPlugin extends Plugin {
 
   async onload(): Promise<void> {
     await this.loadSettings();
+
+    registerProjectLogAssignmentPanel(
+      this,
+      (leaf) => new ProjectLogAssignmentView(leaf as never, this),
+    );
 
     this.addCommand({
       id: "sync-current-daily-note",

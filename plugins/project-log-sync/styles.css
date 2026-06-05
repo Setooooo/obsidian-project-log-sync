@@ -1,3 +1,164 @@
 .project-log-sync-setting-description {
   color: var(--text-muted);
 }
+
+.project-log-assignment-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+}
+
+.project-log-assignment-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-log-assignment-header h2 {
+  margin: 0;
+  font-size: var(--font-ui-large);
+  line-height: 1.3;
+}
+
+.project-log-assignment-date-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.project-log-assignment-date-row select {
+  width: 100%;
+}
+
+.project-log-assignment-meta {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  overflow-wrap: anywhere;
+}
+
+.project-log-assignment-dirty {
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.project-log-assignment-errors {
+  border: 1px solid var(--background-modifier-error);
+  border-radius: 6px;
+  color: var(--text-error);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+
+.project-log-assignment-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 72px;
+}
+
+.project-log-assignment-entry {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.project-log-assignment-entry-title {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.project-log-assignment-entry-title strong {
+  font-size: var(--font-ui-medium);
+}
+
+.project-log-assignment-badge {
+  background: var(--background-modifier-border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: 1;
+  padding: 3px 7px;
+}
+
+.project-log-assignment-badge-dirty {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.project-log-assignment-preview {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.45;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.project-log-assignment-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.project-log-assignment-chip {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 999px;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  line-height: 1.2;
+  max-width: 100%;
+  min-height: 26px;
+  overflow-wrap: anywhere;
+  padding: 4px 8px;
+}
+
+button.project-log-assignment-chip {
+  cursor: pointer;
+}
+
+button.project-log-assignment-chip:hover {
+  border-color: var(--interactive-accent);
+}
+
+.project-log-assignment-chip-empty {
+  color: var(--text-muted);
+}
+
+.project-log-assignment-picker select,
+.project-log-assignment-new-project input {
+  width: 100%;
+}
+
+.project-log-assignment-new-project {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.project-log-assignment-actions {
+  align-items: center;
+  background: var(--background-primary);
+  border-top: 1px solid var(--background-modifier-border);
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  position: sticky;
+}
+
+.project-log-assignment-empty {
+  color: var(--text-muted);
+  margin: 0;
+}

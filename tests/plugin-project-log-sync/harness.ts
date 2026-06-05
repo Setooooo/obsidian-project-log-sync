@@ -9,6 +9,7 @@ type HarnessFolder = {
   path: string;
   name: string;
   kind: "folder";
+  children: HarnessEntry[];
 };
 
 type HarnessEntry = HarnessFile | HarnessFolder;
@@ -22,6 +23,8 @@ type HarnessVault = {
   ): Promise<string>;
   createFolder(path: string): Promise<void>;
   getAbstractFileByPath(path: string): HarnessEntry | null;
+  getAllLoadedFiles(): HarnessEntry[];
+  getMarkdownFiles(): HarnessFile[];
 };
 
 function normalizeVaultPath(path: string): string {
@@ -58,6 +61,7 @@ function createFolderEntry(path: string): HarnessFolder {
     path: normalizedPath,
     name: normalizedPath.split("/").at(-1) ?? "",
     kind: "folder",
+    children: [],
   };
 }
 
@@ -134,6 +138,20 @@ export function createHarnessVault(initialFiles: Record<string, string> = {}) {
       }
       return null;
     },
+
+    getAllLoadedFiles() {
+      return [
+        ...[...folders].sort((a, b) => a.localeCompare(b)).map(createFolderEntry),
+        ...[...files.keys()].sort((a, b) => a.localeCompare(b)).map(createActiveFile),
+      ];
+    },
+
+    getMarkdownFiles() {
+      return [...files.keys()]
+        .filter((path) => path.toLowerCase().endsWith(".md"))
+        .sort((a, b) => a.localeCompare(b))
+        .map(createActiveFile);
+    },
   };
 
   return {
@@ -149,6 +167,7 @@ export function createHarnessVault(initialFiles: Record<string, string> = {}) {
       }
       files.set(normalizedPath, content);
     },
+    folders,
     async assertMissing(path: string) {
       if (files.has(normalizeVaultPath(path))) {
         throw new Error(`Expected file to be missing: ${normalizeVaultPath(path)}`);

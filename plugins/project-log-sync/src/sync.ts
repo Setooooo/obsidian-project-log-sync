@@ -20,7 +20,7 @@ type SyncVault = {
     file: VaultFile,
     updater: (content: string) => string | Promise<string>,
   ): Promise<string>;
-  createFolder(path: string): Promise<void>;
+  createFolder(path: string): Promise<unknown>;
   getAbstractFileByPath(path: string): VaultEntry | null;
 };
 

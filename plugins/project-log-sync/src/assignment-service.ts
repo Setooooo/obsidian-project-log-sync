@@ -5,8 +5,10 @@ import {
   type DailyAssignmentState,
 } from "./assignment";
 import { normalizeProjectName } from "./daily-note-rules";
+import type { ProjectLogSyncPreview } from "./preview";
 import type { ProjectLogSyncSettings } from "./settings";
 import {
+  syncDailyNoteContent,
   syncCurrentDailyNote,
   type ProjectLogSyncReport,
 } from "./sync";
@@ -73,6 +75,9 @@ export interface ApplyAssignmentStateAndSyncOptions
   extends ApplyAssignmentStateOptions {
   settings: ProjectLogSyncSettings;
 }
+
+export interface PreviewAssignmentStateAndSyncOptions
+  extends ApplyAssignmentStateAndSyncOptions {}
 
 export function resolveInitialDailyFile({
   app,
@@ -163,6 +168,42 @@ export async function applyAssignmentState({
       entries,
     });
   });
+}
+
+export async function previewAssignmentStateAndSync({
+  app,
+  file,
+  originalContent,
+  entries,
+  settings,
+}: PreviewAssignmentStateAndSyncOptions): Promise<ProjectLogSyncPreview> {
+  const currentContent = await app.vault.read(file);
+  if (currentContent !== originalContent) {
+    throw new Error("Daily note changed outside the assignment panel. Reload before applying.");
+  }
+
+  const nextContent = applyDailyAssignments({
+    originalContent: currentContent,
+    entries,
+  });
+  const report = await syncDailyNoteContent({
+    app,
+    file,
+    dailyContent: nextContent,
+    settings,
+    dryRun: true,
+  });
+
+  return {
+    dailyNoteChange:
+      nextContent !== currentContent
+        ? {
+            path: file.path,
+            action: "update",
+          }
+        : undefined,
+    report,
+  };
 }
 
 export async function applyAssignmentStateAndSync({

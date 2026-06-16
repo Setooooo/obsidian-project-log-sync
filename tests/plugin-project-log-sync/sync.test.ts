@@ -118,6 +118,46 @@ test("creates project logs for single and multi-project daily entries", async ()
   );
 });
 
+test("dry-run reports project log changes without writing files or folders", async () => {
+  const { app, assertMissing } = createHarnessVault({
+    "Daliy/2026-06-02.md": "### 19:46\n%% project:: JavaScript %%\n日志",
+  });
+
+  const report = await syncCurrentDailyNote({
+    app,
+    activeFile: createActiveFile("Daliy/2026-06-02.md"),
+    settings,
+    dryRun: true,
+  });
+
+  assert.equal(report.date, "2026-06-02");
+  assert.deepEqual(report.created, [
+    "Project/JavaScript/01-日志/2026-06-02.md",
+  ]);
+  assert.deepEqual(report.updated, []);
+  await assertMissing("Project/JavaScript/01-日志/2026-06-02.md");
+  assert.equal(app.vault.getAbstractFileByPath("Project"), null);
+});
+
+test("dry-run preserves parser errors without writing project files", async () => {
+  const { app, assertMissing } = createHarnessVault({
+    "Daliy/2026-06-02.md": "### 19:46\n%% project:: Java|Script %%\n日志",
+  });
+
+  const report = await syncCurrentDailyNote({
+    app,
+    activeFile: createActiveFile("Daliy/2026-06-02.md"),
+    settings,
+    dryRun: true,
+  });
+
+  assert.equal(report.errors.length, 1);
+  assert.match(report.errors[0]?.message ?? "", /Invalid project name/);
+  assert.deepEqual(report.created, []);
+  assert.deepEqual(report.updated, []);
+  await assertMissing("Project/JavaScript/01-日志/2026-06-02.md");
+});
+
 test("creates missing nested project log folders recursively", async () => {
   const { app, readVaultFile } = createHarnessVault({
     "Daliy/2026-06-02.md": "### 19:46\n%% project:: NewProject %%\n日志",

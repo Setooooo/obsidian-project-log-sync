@@ -2,6 +2,7 @@ import { Notice, Plugin, type Vault, type WorkspaceLeaf } from "obsidian";
 import { ProjectLogAssignmentView } from "./assignment-view";
 import { registerProjectLogAssignmentPanel } from "./assignment-registration";
 import { formatSyncNotice } from "./notice";
+import { confirmProjectLogSyncPreview } from "./preview";
 import {
   DEFAULT_SETTINGS,
   ProjectLogSyncSettingTab,
@@ -28,9 +29,23 @@ export default class ProjectLogSyncPlugin extends Plugin {
       id: "sync-current-daily-note",
       name: "Sync current daily note",
       callback: async () => {
+        const activeFile = this.app.workspace.getActiveFile();
+        const previewReport = await syncCurrentDailyNote({
+          app: this.app as ProjectLogSyncApp,
+          activeFile,
+          settings: this.settings,
+          dryRun: true,
+        });
+        const confirmed = await confirmProjectLogSyncPreview(this.app, {
+          report: previewReport,
+        });
+        if (!confirmed) {
+          return;
+        }
+
         const report = await syncCurrentDailyNote({
           app: this.app as ProjectLogSyncApp,
-          activeFile: this.app.workspace.getActiveFile(),
+          activeFile,
           settings: this.settings,
         });
         new Notice(formatSyncNotice(report));

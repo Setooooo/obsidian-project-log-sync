@@ -8,6 +8,9 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Local IDE state
+.idea/
+
 # Obsidian vault state and installed community plugins
 .obsidian/
 

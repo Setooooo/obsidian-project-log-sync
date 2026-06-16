@@ -5,6 +5,7 @@ import {
   applyAssignmentStateAndSync,
   applyAssignmentState,
   loadAssignmentState,
+  previewAssignmentStateAndSync,
   resolveInitialDailyFile,
   scanProjectOptions,
 } from "../../plugins/project-log-sync/src/assignment-service.ts";
@@ -152,6 +153,89 @@ test("applies assignment state without running project log sync", async () => {
     "### 06:39\n%% project:: JavaScript %%\n测试这个文档",
   );
   await assertMissing("Project/JavaScript/01-日志/2026-06-03.md");
+});
+
+test("previews assignment apply and project log sync without writing files", async () => {
+  const { app, assertMissing, readVaultFile } = createHarnessVault({
+    "Daliy/2026-06-03.md": "### 06:39\n测试这个文档",
+  });
+  const file = createActiveFile("Daliy/2026-06-03.md");
+  const state = await loadAssignmentState({
+    app,
+    file,
+    settings,
+    manualProjects: [],
+  });
+
+  const preview = await previewAssignmentStateAndSync({
+    app,
+    file,
+    originalContent: state.originalContent,
+    entries: [{ ...state.entries[0], projects: ["JavaScript"] }],
+    settings,
+  });
+
+  assert.deepEqual(preview.dailyNoteChange, {
+    path: "Daliy/2026-06-03.md",
+    action: "update",
+  });
+  assert.deepEqual(preview.report.created, [
+    "Project/JavaScript/01-日志/2026-06-03.md",
+  ]);
+  assert.equal(await readVaultFile("Daliy/2026-06-03.md"), "### 06:39\n测试这个文档");
+  await assertMissing("Project/JavaScript/01-日志/2026-06-03.md");
+});
+
+test("assignment preview sync uses the hypothetical updated daily content", async () => {
+  const { app } = createHarnessVault({
+    "Daliy/2026-06-03.md": "### 06:39\n测试这个文档",
+  });
+  const file = createActiveFile("Daliy/2026-06-03.md");
+  const state = await loadAssignmentState({
+    app,
+    file,
+    settings,
+    manualProjects: [],
+  });
+
+  const preview = await previewAssignmentStateAndSync({
+    app,
+    file,
+    originalContent: state.originalContent,
+    entries: [{ ...state.entries[0], projects: ["TypeScript"] }],
+    settings,
+  });
+
+  assert.deepEqual(preview.report.created, [
+    "Project/TypeScript/01-日志/2026-06-03.md",
+  ]);
+});
+
+test("assignment preview rejects externally changed daily notes", async () => {
+  const { app, writeVaultFile } = createHarnessVault({
+    "Daliy/2026-06-03.md": "### 06:39\n测试这个文档",
+  });
+  const file = createActiveFile("Daliy/2026-06-03.md");
+  const state = await loadAssignmentState({
+    app,
+    file,
+    settings,
+    manualProjects: [],
+  });
+
+  await writeVaultFile("Daliy/2026-06-03.md", "### 06:39\n外部修改");
+
+  await assert.rejects(
+    () =>
+      previewAssignmentStateAndSync({
+        app,
+        file,
+        originalContent: state.originalContent,
+        entries: [{ ...state.entries[0], projects: ["JavaScript"] }],
+        settings,
+      }),
+    { message: "Daily note changed outside the assignment panel. Reload before applying." },
+  );
 });
 
 test("applies assignment state and syncs the selected daily note into project logs", async () => {

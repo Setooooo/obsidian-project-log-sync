@@ -40,12 +40,22 @@ export interface SyncCurrentDailyNoteOptions {
   app: SyncApp;
   activeFile: ActiveFile | null;
   settings: ProjectLogSyncSettings;
+  dryRun?: boolean;
+}
+
+export interface SyncDailyNoteContentOptions {
+  app: SyncApp;
+  file: ActiveFile;
+  dailyContent: string;
+  settings: ProjectLogSyncSettings;
+  dryRun?: boolean;
 }
 
 export async function syncCurrentDailyNote({
   app,
   activeFile,
   settings,
+  dryRun = false,
 }: SyncCurrentDailyNoteOptions): Promise<ProjectLogSyncReport> {
   const report = createEmptySyncReport();
 
@@ -64,13 +74,42 @@ export async function syncCurrentDailyNote({
     return report;
   }
 
-  const content = await app.vault.read(activeFile);
+  const dailyContent = await app.vault.read(activeFile);
+  return syncDailyNoteContent({
+    app,
+    file: activeFile,
+    dailyContent,
+    settings,
+    dryRun,
+  });
+}
+
+export async function syncDailyNoteContent({
+  app,
+  file,
+  dailyContent,
+  settings,
+  dryRun = false,
+}: SyncDailyNoteContentOptions): Promise<ProjectLogSyncReport> {
+  const report = createEmptySyncReport();
+
+  const date = file.basename;
+  const dailyPath = joinVaultPath(settings.dailyFolder, `${date}.md`);
+  if (!isDateString(date) || file.path !== dailyPath) {
+    report.errors.push({
+      path: file.path,
+      message: "Current file is not a daily note",
+    });
+    return report;
+  }
+
   return syncDailyNoteProjectLogs({
     date,
-    dailyPath: activeFile.path,
-    dailyContent: content,
+    dailyPath: file.path,
+    dailyContent,
     settings,
     targetStore: createObsidianTargetStore(app.vault),
+    dryRun,
   });
 }
 

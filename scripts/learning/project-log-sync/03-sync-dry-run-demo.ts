@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { syncProjectLogs } from "../../project-log-sync/sync.mjs";
+import { syncProjectLogs } from "../../project-log-sync/sync";
 
 const vaultRoot = await mkdtemp(path.join(tmpdir(), "project-log-sync-demo-"));
 
@@ -31,13 +31,13 @@ try {
     await readFile(targetPath, "utf8");
     console.log("yes");
   } catch (error) {
-    console.log(error.code === "ENOENT" ? "no" : error.message);
+    console.log(isNodeError(error) && error.code === "ENOENT" ? "no" : String(error));
   }
 } finally {
   await rm(vaultRoot, { recursive: true, force: true });
 }
 
-async function writeDemoDaily(vaultRoot) {
+async function writeDemoDaily(vaultRoot: string): Promise<void> {
   const dailyPath = path.join(vaultRoot, "Daliy", "2026-06-02.md");
   await mkdir(path.dirname(dailyPath), { recursive: true });
   await writeFile(
@@ -49,4 +49,8 @@ async function writeDemoDaily(vaultRoot) {
     ].join("\n"),
     "utf8",
   );
+}
+
+function isNodeError(error: unknown): error is NodeJS.ErrnoException {
+  return error instanceof Error && "code" in error;
 }

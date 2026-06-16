@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDailyNote } from "../../scripts/project-log-sync/parser.mjs";
+import { parseDailyNote } from "../../plugins/project-log-sync/src/parser.ts";
 
 test("parses hidden project markers after time headings into project log entries", () => {
   const entries = parseDailyNote({

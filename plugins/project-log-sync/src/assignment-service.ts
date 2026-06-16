@@ -1,15 +1,16 @@
 import {
   applyDailyAssignments,
-  normalizeProjectName,
   parseDailyAssignments,
   type DailyAssignmentEntry,
   type DailyAssignmentState,
 } from "./assignment";
+import { normalizeProjectName } from "./daily-note-rules";
 import type { ProjectLogSyncSettings } from "./settings";
 import {
   syncCurrentDailyNote,
   type ProjectLogSyncReport,
 } from "./sync";
+import { isDateString, joinVaultPath } from "./vault-path";
 
 type VaultFile = {
   path: string;
@@ -27,7 +28,7 @@ type VaultEntry = {
 type AssignmentVault = {
   read(file: VaultFile): Promise<string>;
   create(path: string, content: string): Promise<VaultFile>;
-  process(file: VaultFile, updater: (content: string) => string | Promise<string>): Promise<string>;
+  process(file: VaultFile, updater: (content: string) => string): Promise<string>;
   createFolder(path: string): Promise<unknown>;
   getAbstractFileByPath(path: string): VaultEntry | null;
   getAllLoadedFiles(): VaultEntry[];
@@ -207,16 +208,4 @@ function createErrorState(file: VaultFile, errors: string[]): AssignmentState {
     errors,
     isDirty: false,
   };
-}
-
-function joinVaultPath(...segments: string[]): string {
-  return segments
-    .flatMap((segment) => segment.split(/[\\/]+/))
-    .map((segment) => segment.trim())
-    .filter(Boolean)
-    .join("/");
-}
-
-function isDateString(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }

@@ -35,3 +35,21 @@ test("allows apply action without dirty assignments so existing markers can be s
 
   assert.equal(getAssignmentRenderPlan(state).canApply, true);
 });
+
+test("disables apply action while assignment changes are applying", () => {
+  const state: AssignmentState = {
+    selectedDate: "2026-06-03",
+    filePath: "Daliy/2026-06-03.md",
+    originalContent: "### 06:39\n%% project:: JavaScript %%\n测试",
+    entries: [],
+    projectOptions: ["JavaScript"],
+    errors: [],
+    isDirty: true,
+  };
+
+  assert.deepEqual(getAssignmentRenderPlan(state, { isApplying: true }), {
+    showEntries: true,
+    showActions: true,
+    canApply: false,
+  });
+});

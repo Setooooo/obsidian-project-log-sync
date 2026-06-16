@@ -1,8 +1,5 @@
-import { Notice, Plugin } from "obsidian";
-import { PROJECT_LOG_ASSIGNMENT_VIEW_TYPE } from "./assignment-constants";
-import {
-  ProjectLogAssignmentView,
-} from "./assignment-view";
+import { Notice, Plugin, type Vault, type WorkspaceLeaf } from "obsidian";
+import { ProjectLogAssignmentView } from "./assignment-view";
 import { registerProjectLogAssignmentPanel } from "./assignment-registration";
 import { formatSyncNotice } from "./notice";
 import {
@@ -10,10 +7,11 @@ import {
   ProjectLogSyncSettingTab,
   type ProjectLogSyncSettings,
 } from "./settings";
-import {
-  syncCurrentDailyNote,
-  type SyncCurrentDailyNoteOptions,
-} from "./sync";
+import { syncCurrentDailyNote } from "./sync";
+
+type ProjectLogSyncApp = {
+  vault: Pick<Vault, "read" | "create" | "process" | "createFolder" | "getAbstractFileByPath">;
+};
 
 export default class ProjectLogSyncPlugin extends Plugin {
   settings: ProjectLogSyncSettings = DEFAULT_SETTINGS;
@@ -23,7 +21,7 @@ export default class ProjectLogSyncPlugin extends Plugin {
 
     registerProjectLogAssignmentPanel(
       this,
-      (leaf) => new ProjectLogAssignmentView(leaf as never, this),
+      (leaf: WorkspaceLeaf) => new ProjectLogAssignmentView(leaf, this),
     );
 
     this.addCommand({
@@ -31,7 +29,7 @@ export default class ProjectLogSyncPlugin extends Plugin {
       name: "Sync current daily note",
       callback: async () => {
         const report = await syncCurrentDailyNote({
-          app: this.app as unknown as SyncCurrentDailyNoteOptions["app"],
+          app: this.app as ProjectLogSyncApp,
           activeFile: this.app.workspace.getActiveFile(),
           settings: this.settings,
         });

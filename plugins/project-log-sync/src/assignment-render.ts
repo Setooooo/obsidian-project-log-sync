@@ -6,12 +6,17 @@ export interface AssignmentRenderPlan {
   canApply: boolean;
 }
 
+export interface AssignmentRenderOptions {
+  isApplying?: boolean;
+}
+
 export function getAssignmentRenderPlan(
   state: AssignmentState | null,
+  options: AssignmentRenderOptions = {},
 ): AssignmentRenderPlan {
   return {
     showEntries: Boolean(state && state.errors.length === 0),
     showActions: Boolean(state),
-    canApply: Boolean(state && state.errors.length === 0),
+    canApply: Boolean(state && state.errors.length === 0 && !options.isApplying),
   };
 }

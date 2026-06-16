@@ -9,7 +9,7 @@ import {
 } from "obsidian";
 import type ProjectLogSyncPlugin from "./main";
 import { PROJECT_LOG_ASSIGNMENT_VIEW_TYPE } from "./assignment-constants";
-import { normalizeProjectName, type DailyAssignmentEntry } from "./assignment";
+import type { DailyAssignmentEntry } from "./assignment";
 import {
   applyAssignmentStateAndSync,
   getDailyFiles,
@@ -18,6 +18,7 @@ import {
   type AssignmentState,
 } from "./assignment-service";
 import { getAssignmentRenderPlan } from "./assignment-render";
+import { normalizeProjectName } from "./daily-note-rules";
 
 type EditableAssignmentEntry = DailyAssignmentEntry & {
   dirty?: boolean;
@@ -26,6 +27,7 @@ type EditableAssignmentEntry = DailyAssignmentEntry & {
 export class ProjectLogAssignmentView extends ItemView {
   private state: AssignmentState | null = null;
   private selectedFile: TFile | null = null;
+  private isApplying = false;
   private manualProjects = new Set<string>();
   private readonly plugin: ProjectLogSyncPlugin;
 
@@ -101,7 +103,9 @@ export class ProjectLogAssignmentView extends ItemView {
     this.renderHeader(contentEl);
     this.renderErrors(contentEl);
 
-    const renderPlan = getAssignmentRenderPlan(this.state);
+    const renderPlan = getAssignmentRenderPlan(this.state, {
+      isApplying: this.isApplying,
+    });
     if (renderPlan.showEntries) {
       this.renderEntries(contentEl);
     }
@@ -326,7 +330,9 @@ export class ProjectLogAssignmentView extends ItemView {
       .setButtonText("Apply")
       .setIcon("check")
       .setCta()
-      .setDisabled(!getAssignmentRenderPlan(this.state).canApply)
+      .setDisabled(
+        !getAssignmentRenderPlan(this.state, { isApplying: this.isApplying }).canApply,
+      )
       .onClick(() => {
         void this.applyChanges();
       });
@@ -358,9 +364,12 @@ export class ProjectLogAssignmentView extends ItemView {
   }
 
   private async applyChanges(): Promise<void> {
-    if (!this.state || !this.selectedFile) {
+    if (!this.state || !this.selectedFile || this.isApplying) {
       return;
     }
+
+    this.isApplying = true;
+    this.render();
 
     try {
       const report = await applyAssignmentStateAndSync({
@@ -370,10 +379,11 @@ export class ProjectLogAssignmentView extends ItemView {
         entries: this.state.entries,
         settings: this.plugin.settings,
       });
-      await this.loadSelectedFile();
       if (report.errors.length > 0) {
         throw new Error(report.errors[0]?.message ?? "Project log sync failed.");
       }
+      this.isApplying = false;
+      await this.loadSelectedFile();
       new Notice(
         `Project Log Assignment: applied and synced. Created ${report.created.length}, updated ${report.updated.length}, unchanged ${report.unchanged.length}.`,
       );
@@ -382,6 +392,11 @@ export class ProjectLogAssignmentView extends ItemView {
       this.state.errors = [message];
       this.render();
       new Notice(`Project Log Assignment: ${message}`);
+    } finally {
+      if (this.isApplying) {
+        this.isApplying = false;
+        this.render();
+      }
     }
   }
 }

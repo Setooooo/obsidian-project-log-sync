@@ -1,4 +1,4 @@
-import { buildProjectLogContent } from "../../project-log-sync/writer.mjs";
+import { buildProjectLogContent } from "../../../plugins/project-log-sync/src/writer";
 
 const existingContent = [
   "# 2026-06-02",
@@ -34,4 +34,3 @@ console.log("Existing project log:");
 console.log(existingContent);
 console.log("\nGenerated project log:");
 console.log(content);
-

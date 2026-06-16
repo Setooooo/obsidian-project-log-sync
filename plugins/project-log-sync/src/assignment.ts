@@ -1,3 +1,11 @@
+import {
+  normalizeProjectName,
+  parseHiddenProjectMarker,
+  parseLegacyProjectHeading,
+  parseProjectList,
+  parseTimeHeading,
+} from "./daily-note-rules";
+
 export interface DailyAssignmentEntry {
   time: string;
   bodyPreview: string;
@@ -25,11 +33,6 @@ export interface ApplyAssignmentsOptions {
   entries: DailyAssignmentEntry[];
 }
 
-const TIME_HEADING = /^###\s+(\d{2}:\d{2})\s*$/;
-const LEGACY_TAGGED_TIME_HEADING =
-  /^###\s+(\d{2}:\d{2})\s+\[project::\s*([^\]]*)\]\s*$/;
-const HIDDEN_PROJECT_MARKER = /^%%\s*project::\s*(.*?)\s*%%$/;
-const RESERVED_PROJECT_CHARS = /[|#[\]]/;
 const MAX_PREVIEW_LINES = 3;
 
 export function parseDailyAssignments({
@@ -41,31 +44,31 @@ export function parseDailyAssignments({
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const legacyMatch = LEGACY_TAGGED_TIME_HEADING.exec(line);
-    const headingMatch = TIME_HEADING.exec(line);
-    if (!legacyMatch && !headingMatch) {
+    const legacyHeading = parseLegacyProjectHeading(line);
+    const headingTime = parseTimeHeading(line);
+    if (!legacyHeading && !headingTime) {
       continue;
     }
 
-    const time = legacyMatch?.[1] ?? headingMatch?.[1] ?? "";
+    const time = legacyHeading?.time ?? headingTime ?? "";
     if (seenHeadings.has(time)) {
       throw new Error(`Duplicate heading: ${time}`);
     }
     seenHeadings.add(time);
 
     const nextHeadingIndex = findNextHeadingIndex(lines, index + 1);
-    const marker = legacyMatch
+    const marker = legacyHeading
       ? null
       : findHiddenProjectMarker(lines, index + 1, nextHeadingIndex);
-    const projects = legacyMatch
-      ? parseProjectList(legacyMatch[2])
+    const projects = legacyHeading
+      ? parseProjectList(legacyHeading.projectList)
       : parseProjectList(marker?.projectList ?? "");
 
     entries.push({
       time,
       bodyPreview: buildBodyPreview(lines, index + 1, nextHeadingIndex, marker?.lineIndex ?? null),
       projects,
-      isLegacy: Boolean(legacyMatch),
+      isLegacy: Boolean(legacyHeading),
       headingLineIndex: index,
       markerLineIndex: marker?.lineIndex ?? null,
     });
@@ -113,17 +116,9 @@ export function applyDailyAssignments({
   return nextLines.join("\n");
 }
 
-export function normalizeProjectName(project: string): string {
-  const normalized = project.trim();
-  if (RESERVED_PROJECT_CHARS.test(normalized)) {
-    throw new Error(`Invalid project name: ${normalized}`);
-  }
-  return normalized;
-}
-
 function findNextHeadingIndex(lines: string[], startIndex: number): number {
   for (let index = startIndex; index < lines.length; index += 1) {
-    if (TIME_HEADING.test(lines[index]) || LEGACY_TAGGED_TIME_HEADING.test(lines[index])) {
+    if (parseTimeHeading(lines[index]) || parseLegacyProjectHeading(lines[index])) {
       return index;
     }
   }
@@ -142,32 +137,15 @@ function findHiddenProjectMarker(
       continue;
     }
 
-    const markerMatch = HIDDEN_PROJECT_MARKER.exec(line);
-    if (markerMatch) {
-      return { lineIndex: index, projectList: markerMatch[1] };
+    const projectList = parseHiddenProjectMarker(line);
+    if (projectList !== null) {
+      return { lineIndex: index, projectList };
     }
 
     return null;
   }
 
   return null;
-}
-
-function parseProjectList(projectList: string): string[] {
-  const projects: string[] = [];
-  const seen = new Set<string>();
-
-  for (const project of projectList.split(",")) {
-    const normalized = normalizeProjectName(project);
-    if (normalized.length === 0 || seen.has(normalized)) {
-      continue;
-    }
-
-    seen.add(normalized);
-    projects.push(normalized);
-  }
-
-  return projects;
 }
 
 function buildBodyPreview(

@@ -1,4 +1,4 @@
-import { parseDailyNote } from "../../project-log-sync/parser.mjs";
+import { parseDailyNote } from "../../../plugins/project-log-sync/src/parser";
 
 const daily = [
   "### 19:46",
@@ -10,7 +10,7 @@ const daily = [
   "我完成了 How to code 的课程，并记录学习反思。",
 ].join("\n");
 
-const warnings = [];
+const warnings: { path: string; message: string }[] = [];
 const entries = parseDailyNote({
   date: "2026-06-02",
   relativePath: "Daliy/2026-06-02.md",
@@ -24,4 +24,3 @@ console.log("\nParsed entries:");
 console.log(JSON.stringify(entries, null, 2));
 console.log("\nWarnings:");
 console.log(JSON.stringify(warnings, null, 2));
-

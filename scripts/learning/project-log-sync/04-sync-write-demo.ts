@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { syncProjectLogs } from "../../project-log-sync/sync.mjs";
+import { syncProjectLogs } from "../../project-log-sync/sync";
 
 const vaultRoot = await mkdtemp(path.join(tmpdir(), "project-log-sync-demo-"));
 

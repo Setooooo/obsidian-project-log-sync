@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { syncProjectLogs } from "./project-log-sync/sync.mjs";
+import { syncProjectLogs, type ProjectLogCliReport } from "./project-log-sync/sync";
+import { isDateString } from "../plugins/project-log-sync/src/vault-path";
 
 const args = parseArgs(process.argv.slice(2));
 
@@ -12,12 +13,18 @@ try {
   printReport(report);
   process.exitCode = report.errors.length > 0 ? 1 : 0;
 } catch (error) {
-  console.error(error.message);
+  console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 }
 
-function parseArgs(argv) {
-  const parsed = {
+interface CliArgs {
+  vault: string;
+  date: string;
+  dryRun: boolean;
+}
+
+function parseArgs(argv: string[]): CliArgs {
+  const parsed: CliArgs = {
     vault: process.cwd(),
     date: process.env.npm_config_date ?? localDateString(new Date()),
     dryRun: isTruthy(process.env.npm_config_dry_run),
@@ -53,7 +60,7 @@ function parseArgs(argv) {
   return parsed;
 }
 
-function readValue(argv, index, arg) {
+function readValue(argv: string[], index: number, arg: string): string {
   const value = argv[index + 1];
   if (!value || value.startsWith("--")) {
     throw new Error(`Missing value for ${arg}`);
@@ -61,7 +68,7 @@ function readValue(argv, index, arg) {
   return value;
 }
 
-function printReport(report) {
+function printReport(report: ProjectLogCliReport): void {
   const createLabel = report.dryRun ? "would create" : "created";
   const updateLabel = report.dryRun ? "would update" : "updated";
   console.log(`date: ${report.date}`);
@@ -90,25 +97,21 @@ function printReport(report) {
   }
 }
 
-function printHelp() {
+function printHelp(): void {
   console.log([
-    "Usage: node scripts/sync-project-logs.mjs [--vault PATH] [--date YYYY-MM-DD] [--dry-run]",
+    "Usage: tsx scripts/sync-project-logs.ts [--vault PATH] [--date YYYY-MM-DD] [--dry-run]",
     "",
     "Reads Daliy/YYYY-MM-DD.md and writes Project/<Project>/01-日志/YYYY-MM-DD.md embeds.",
   ].join("\n"));
 }
 
-function localDateString(date) {
+function localDateString(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
-function isDateString(value) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
-}
-
-function isTruthy(value) {
+function isTruthy(value: string | undefined): boolean {
   return value === "true" || value === "1";
 }

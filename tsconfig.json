@@ -14,6 +14,7 @@
   },
   "include": [
     "plugins/project-log-sync/src/**/*.ts",
+    "scripts/**/*.ts",
     "tests/plugin-project-log-sync/**/*.ts"
   ]
 }

@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "build:plugin": "node esbuild.config.mjs production",
+    "check": "npm run typecheck && npm test && npm run build:plugin",
     "dev:plugin": "node esbuild.config.mjs",
     "test": "npm run test:cli && npm run test:plugin",
-    "test:cli": "node --test tests/project-log-sync/*.test.mjs",
+    "test:cli": "tsx --test tests/project-log-sync/*.test.mjs",
     "test:plugin": "tsx --test tests/plugin-project-log-sync/*.test.ts",
-    "sync:logs": "node scripts/sync-project-logs.mjs"
+    "sync:logs": "tsx scripts/sync-project-logs.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",

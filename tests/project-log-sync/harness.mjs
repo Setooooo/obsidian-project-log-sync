@@ -42,7 +42,11 @@ export function runCli(args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [path.join(repoRoot, "scripts", "sync-project-logs.mjs"), ...args],
+      [
+        path.join(repoRoot, "node_modules", "tsx", "dist", "cli.mjs"),
+        path.join(repoRoot, "scripts", "sync-project-logs.ts"),
+        ...args,
+      ],
       {
         cwd: options.cwd ?? repoRoot,
         env: { ...process.env, ...options.env },

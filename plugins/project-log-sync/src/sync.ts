@@ -1,6 +1,14 @@
-import { parseDailyNote, type ProjectLogEntry } from "./parser";
 import type { ProjectLogSyncSettings } from "./settings";
-import { buildProjectLogContent, type ProjectLogEmbed } from "./writer";
+import {
+  createEmptySyncReport,
+  syncDailyNoteProjectLogs,
+  type ProjectLogSyncReport,
+  type ProjectLogTargetSnapshot,
+  type ProjectLogTargetStore,
+} from "./sync-core";
+import { isDateString, joinVaultPath } from "./vault-path";
+
+export type { ProjectLogSyncReport };
 
 type ActiveFile = {
   path: string;
@@ -18,7 +26,7 @@ type SyncVault = {
   create(path: string, content: string): Promise<VaultFile>;
   process(
     file: VaultFile,
-    updater: (content: string) => string | Promise<string>,
+    updater: (content: string) => string,
   ): Promise<string>;
   createFolder(path: string): Promise<unknown>;
   getAbstractFileByPath(path: string): VaultEntry | null;
@@ -27,16 +35,6 @@ type SyncVault = {
 type SyncApp = {
   vault: SyncVault;
 };
-
-export interface ProjectLogSyncReport {
-  date: string | null;
-  created: string[];
-  updated: string[];
-  unchanged: string[];
-  skipped: { path: string; message: string }[];
-  warnings: { path: string; message: string }[];
-  errors: { path: string; message: string }[];
-}
 
 export interface SyncCurrentDailyNoteOptions {
   app: SyncApp;
@@ -49,7 +47,7 @@ export async function syncCurrentDailyNote({
   activeFile,
   settings,
 }: SyncCurrentDailyNoteOptions): Promise<ProjectLogSyncReport> {
-  const report = createEmptyReport();
+  const report = createEmptySyncReport();
 
   if (!activeFile) {
     report.errors.push({ path: "", message: "No active file" });
@@ -66,114 +64,48 @@ export async function syncCurrentDailyNote({
     return report;
   }
 
-  report.date = date;
   const content = await app.vault.read(activeFile);
-
-  let entries: ProjectLogEntry[];
-  try {
-    entries = parseDailyNote({
-      date,
-      relativePath: activeFile.path,
-      content,
-      warnings: report.warnings,
-    });
-  } catch (error) {
-    report.errors.push({
-      path: activeFile.path,
-      message: error instanceof Error ? error.message : String(error),
-    });
-    return report;
-  }
-
-  const embedsByProject = groupEmbedsByProject(entries);
-  if (embedsByProject.size === 0) {
-    report.skipped.push({
-      path: activeFile.path,
-      message: "No tagged project log entries found",
-    });
-    return report;
-  }
-
-  for (const [project, embeds] of embedsByProject) {
-    const targetPath = joinVaultPath(
-      settings.projectRootFolder,
-      project,
-      settings.projectLogFolder,
-      `${date}.md`,
-    );
-    const targetFile = app.vault.getAbstractFileByPath(targetPath);
-
-    if (targetFile) {
-      const existingContent = await app.vault.read(targetFile);
-      const nextContent = buildProjectLogContent({
-        date,
-        embeds,
-        existingContent,
-      });
-
-      if (existingContent === nextContent) {
-        report.unchanged.push(targetPath);
-        continue;
-      }
-
-      await app.vault.process(targetFile, (currentContent) =>
-        buildProjectLogContent({
-          date,
-          embeds,
-          existingContent: currentContent,
-        }),
-      );
-      report.updated.push(targetPath);
-      continue;
-    }
-
-    const nextContent = buildProjectLogContent({ date, embeds });
-    await ensureFolderPath(app.vault, parentPath(targetPath));
-    await app.vault.create(targetPath, nextContent);
-    report.created.push(targetPath);
-  }
-
-  return report;
+  return syncDailyNoteProjectLogs({
+    date,
+    dailyPath: activeFile.path,
+    dailyContent: content,
+    settings,
+    targetStore: createObsidianTargetStore(app.vault),
+  });
 }
 
 export function createEmptyReport(): ProjectLogSyncReport {
-  return {
-    date: null,
-    created: [],
-    updated: [],
-    unchanged: [],
-    skipped: [],
-    warnings: [],
-    errors: [],
-  };
+  return createEmptySyncReport();
 }
 
-function groupEmbedsByProject(entries: ProjectLogEntry[]): Map<string, ProjectLogEmbed[]> {
-  const projects = new Map<string, ProjectLogEmbed[]>();
+interface ObsidianTargetSnapshot extends ProjectLogTargetSnapshot {
+  file: VaultEntry | null;
+}
 
-  for (const entry of entries) {
-    for (const project of entry.projects) {
-      if (!projects.has(project)) {
-        projects.set(project, []);
+function createObsidianTargetStore(
+  vault: SyncVault,
+): ProjectLogTargetStore<ObsidianTargetSnapshot> {
+  return {
+    async read(path) {
+      const file = vault.getAbstractFileByPath(path);
+      return {
+        path,
+        exists: Boolean(file),
+        content: file ? await vault.read(file) : "",
+        file,
+      };
+    },
+
+    async write(snapshot, buildContent) {
+      if (snapshot.file) {
+        await vault.process(snapshot.file, buildContent);
+        return;
       }
 
-      projects.get(project)?.push({
-        time: entry.time,
-        target: entry.embedTarget,
-        alias: entry.alias,
-      });
-    }
-  }
-
-  return projects;
-}
-
-function joinVaultPath(...segments: string[]): string {
-  return segments
-    .flatMap((segment) => segment.split(/[\\/]+/))
-    .map((segment) => segment.trim())
-    .filter(Boolean)
-    .join("/");
+      await ensureFolderPath(vault, parentPath(snapshot.path));
+      await vault.create(snapshot.path, buildContent(snapshot.content));
+    },
+  };
 }
 
 function parentPath(path: string): string {
@@ -188,8 +120,4 @@ async function ensureFolderPath(vault: SyncVault, folderPath: string): Promise<v
       await vault.createFolder(currentPath);
     }
   }
-}
-
-function isDateString(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
 }

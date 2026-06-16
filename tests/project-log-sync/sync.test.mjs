@@ -5,7 +5,7 @@ import {
   readVaultFile,
   writeVaultFile,
 } from "./harness.mjs";
-import { syncProjectLogs } from "../../scripts/project-log-sync/sync.mjs";
+import { syncProjectLogs } from "../../scripts/project-log-sync/sync.ts";
 
 test("sync preserves manual notes outside the managed project-log region", async () => {
   const vault = await createTempVault();

@@ -1,3 +1,10 @@
+import {
+  parseHiddenProjectMarker,
+  parseLegacyProjectHeading,
+  parseProjectList,
+  parseTimeHeading,
+} from "./daily-note-rules";
+
 export interface ProjectLogEntry {
   date: string;
   relativePath: string;
@@ -20,12 +27,6 @@ export interface ParseDailyNoteOptions {
   warnings?: ProjectLogWarning[];
 }
 
-const TIME_HEADING = /^###\s+(\d{2}:\d{2})\s*$/;
-const LEGACY_TAGGED_TIME_HEADING =
-  /^###\s+(\d{2}:\d{2})\s+\[project::\s*([^\]]*)\]\s*$/;
-const HIDDEN_PROJECT_MARKER = /^%%\s*project::\s*(.*?)\s*%%$/;
-const RESERVED_PROJECT_CHARS = /[|#[\]]/;
-
 export function parseDailyNote({
   date,
   relativePath,
@@ -39,22 +40,20 @@ export function parseDailyNote({
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const legacyMatch = LEGACY_TAGGED_TIME_HEADING.exec(line);
-    if (legacyMatch) {
-      const [, time, projectList] = legacyMatch;
+    const legacyHeading = parseLegacyProjectHeading(line);
+    if (legacyHeading) {
       warnings.push({
         path: relativePath,
-        message: `Legacy visible project marker skipped at ${time}; use %% project:: ${projectList.trim()} %% under ### ${time}.`,
+        message: `Legacy visible project marker skipped at ${legacyHeading.time}; use %% project:: ${legacyHeading.projectList.trim()} %% under ### ${legacyHeading.time}.`,
       });
       continue;
     }
 
-    const headingMatch = TIME_HEADING.exec(line);
-    if (!headingMatch) {
+    const time = parseTimeHeading(line);
+    if (!time) {
       continue;
     }
 
-    const [, time] = headingMatch;
     const heading = time;
     if (seenHeadings.has(heading)) {
       throw new Error(`Duplicate heading: ${heading}`);
@@ -66,16 +65,7 @@ export function parseDailyNote({
       continue;
     }
 
-    const projects = marker.projectList
-      .split(",")
-      .map((project) => project.trim())
-      .filter(Boolean);
-
-    for (const project of projects) {
-      if (RESERVED_PROJECT_CHARS.test(project)) {
-        throw new Error(`Invalid project name: ${project}`);
-      }
-    }
+    const projects = parseProjectList(marker.projectList);
 
     entries.push({
       date,
@@ -105,9 +95,9 @@ function findHiddenProjectMarker(
       continue;
     }
 
-    const markerMatch = HIDDEN_PROJECT_MARKER.exec(line);
-    if (markerMatch) {
-      return { projectList: markerMatch[1] };
+    const projectList = parseHiddenProjectMarker(line);
+    if (projectList !== null) {
+      return { projectList };
     }
 
     return null;

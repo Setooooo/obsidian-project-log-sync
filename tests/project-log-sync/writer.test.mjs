@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildProjectLogContent } from "../../scripts/project-log-sync/writer.mjs";
+import { buildProjectLogContent } from "../../plugins/project-log-sync/src/writer.ts";
 
 test("creates a dated project log with managed embeds sorted by time", () => {
   const content = buildProjectLogContent({

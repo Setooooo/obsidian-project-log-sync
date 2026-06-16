@@ -1,23 +1,20 @@
+import type { Command, IconName, WorkspaceLeaf } from "obsidian";
 import { PROJECT_LOG_ASSIGNMENT_VIEW_TYPE } from "./assignment-constants";
 
 type AssignmentPanelHost = {
-  addCommand(command: {
-    id: string;
-    name: string;
-    callback?: () => unknown | Promise<unknown>;
-  }): unknown;
+  addCommand(command: Command): unknown;
   addRibbonIcon(
-    icon: string,
+    icon: IconName,
     title: string,
     callback: (evt: MouseEvent) => unknown,
   ): unknown;
-  registerView(type: string, viewCreator: (leaf: unknown) => unknown): void;
+  registerView(type: string, viewCreator: (leaf: WorkspaceLeaf) => unknown): void;
   app: {
     workspace: {
       ensureSideLeaf(
         type: string,
         side: "right",
-        options: { active: boolean; reveal: boolean },
+        options: { active?: boolean; reveal?: boolean },
       ): Promise<unknown>;
     };
   };
@@ -25,7 +22,7 @@ type AssignmentPanelHost = {
 
 export function registerProjectLogAssignmentPanel(
   host: AssignmentPanelHost,
-  viewCreator: (leaf: unknown) => unknown,
+  viewCreator: (leaf: WorkspaceLeaf) => unknown,
 ): void {
   host.registerView(PROJECT_LOG_ASSIGNMENT_VIEW_TYPE, viewCreator);
   host.addRibbonIcon("list-checks", "Open project log assignment panel", () => {

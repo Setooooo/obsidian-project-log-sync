@@ -10,11 +10,6 @@ coverage/
 
 # Obsidian vault state and installed community plugins
 .obsidian/
-!.obsidian/plugins/
-!.obsidian/plugins/project-log-sync/
-!.obsidian/plugins/project-log-sync/manifest.json
-!.obsidian/plugins/project-log-sync/main.js
-!.obsidian/plugins/project-log-sync/styles.css
 
 # Notes and vault content
 *.md

@@ -60,7 +60,7 @@ test("sync preserves manual notes outside the managed project-log region", async
   }
 });
 
-test("sync reports parser errors without writing project files", async () => {
+test("sync reports grammar errors without writing project files", async () => {
   const vault = await createTempVault();
   try {
     await writeVaultFile(

@@ -1,6 +1,6 @@
-import type { DailyAssignmentEntry } from "./assignment";
+import type { DailyAssignmentEntry } from "./daily-note-grammar";
 import type { AssignmentState } from "./assignment-service";
-import { normalizeProjectName } from "./daily-note-rules";
+import { normalizeProjectName } from "./daily-note-grammar";
 
 export type EditableAssignmentEntry = DailyAssignmentEntry & {
   dirty?: boolean;

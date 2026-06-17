@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDailyNote } from "../../plugins/project-log-sync/src/parser.ts";
+import {
+  getProjectLogEntries,
+  parseDailyNoteGrammar,
+} from "../../plugins/project-log-sync/src/daily-note-grammar.ts";
 
 test("parses hidden project markers after time headings into project log entries", () => {
-  const entries = parseDailyNote({
-    date: "2026-06-02",
-    relativePath: "Daliy/2026-06-02.md",
+  const grammar = parseDailyNoteGrammar({
     content: [
       "### 19:46",
       "",
@@ -15,6 +16,10 @@ test("parses hidden project markers after time headings into project log entries
       "### 20:10",
       "这是没有项目归属的普通日志。",
     ].join("\n"),
+  });
+  const entries = getProjectLogEntries(grammar, {
+    date: "2026-06-02",
+    relativePath: "Daliy/2026-06-02.md",
   });
 
   assert.deepEqual(entries, [
@@ -32,12 +37,15 @@ test("parses hidden project markers after time headings into project log entries
 
 test("throws when project names contain reserved characters", () => {
   assert.throws(
-    () =>
-      parseDailyNote({
+    () => {
+      const grammar = parseDailyNoteGrammar({
+        content: "### 19:46\n%% project:: Java|Script %%\n日志",
+      });
+      getProjectLogEntries(grammar, {
         date: "2026-06-02",
         relativePath: "Daliy/2026-06-02.md",
-        content: "### 19:46\n%% project:: Java|Script %%\n日志",
-      }),
+      });
+    },
     /Invalid project name/,
   );
 });
@@ -45,9 +53,7 @@ test("throws when project names contain reserved characters", () => {
 test("throws when duplicate time headings would create ambiguous embeds", () => {
   assert.throws(
     () =>
-      parseDailyNote({
-        date: "2026-06-02",
-        relativePath: "Daliy/2026-06-02.md",
+      parseDailyNoteGrammar({
         content: [
           "### 19:46",
           "%% project:: JavaScript %%",
@@ -63,10 +69,12 @@ test("throws when duplicate time headings would create ambiguous embeds", () => 
 
 test("warns and skips legacy visible project fields", () => {
   const warnings = [];
-  const entries = parseDailyNote({
+  const grammar = parseDailyNoteGrammar({
+    content: "### 19:46 [project:: JavaScript]\n旧格式日志",
+  });
+  const entries = getProjectLogEntries(grammar, {
     date: "2026-06-02",
     relativePath: "Daliy/2026-06-02.md",
-    content: "### 19:46 [project:: JavaScript]\n旧格式日志",
     warnings,
   });
 

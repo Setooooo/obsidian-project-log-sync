@@ -3,8 +3,8 @@ import {
   DropdownComponent,
   TextComponent,
 } from "obsidian";
-import type { DailyAssignmentEntry } from "./assignment";
 import type { AssignmentRenderPlan } from "./assignment-render";
+import type { DailyAssignmentEntry } from "./daily-note-grammar";
 import type {
   AssignmentViewFile,
   AssignmentViewState,

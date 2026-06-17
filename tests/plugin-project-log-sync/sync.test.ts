@@ -139,7 +139,7 @@ test("dry-run reports project log changes without writing files or folders", asy
   assert.equal(app.vault.getAbstractFileByPath("Project"), null);
 });
 
-test("dry-run preserves parser errors without writing project files", async () => {
+test("dry-run preserves grammar errors without writing project files", async () => {
   const { app, assertMissing } = createHarnessVault({
     "Daliy/2026-06-02.md": "### 19:46\n%% project:: Java|Script %%\n日志",
   });
@@ -250,7 +250,7 @@ test("updates existing logs while preserving manual content", async () => {
   );
 });
 
-test("reports parser errors and writes nothing", async () => {
+test("reports grammar errors and writes nothing", async () => {
   const { app, assertMissing } = createHarnessVault({
     "Daliy/2026-06-02.md": "### 19:46\n%% project:: Java|Script %%\n学习数组和对象。",
   });

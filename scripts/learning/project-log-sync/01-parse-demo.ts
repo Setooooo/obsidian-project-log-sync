@@ -1,4 +1,7 @@
-import { parseDailyNote } from "../../../plugins/project-log-sync/src/parser";
+import {
+  getProjectLogEntries,
+  parseDailyNoteGrammar,
+} from "../../../plugins/project-log-sync/src/daily-note-grammar";
 
 const daily = [
   "### 19:46",
@@ -11,10 +14,10 @@ const daily = [
 ].join("\n");
 
 const warnings: { path: string; message: string }[] = [];
-const entries = parseDailyNote({
+const grammar = parseDailyNoteGrammar({ content: daily });
+const entries = getProjectLogEntries(grammar, {
   date: "2026-06-02",
   relativePath: "Daliy/2026-06-02.md",
-  content: daily,
   warnings,
 });
 

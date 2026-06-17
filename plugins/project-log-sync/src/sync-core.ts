@@ -1,4 +1,8 @@
-import { parseDailyNote, type ProjectLogEntry } from "./parser";
+import {
+  getProjectLogEntries,
+  parseDailyNoteGrammar,
+  type ProjectLogEntry,
+} from "./daily-note-grammar";
 import type { ProjectLogSyncSettings } from "./settings";
 import { joinVaultPath } from "./vault-path";
 import { buildProjectLogContent, type ProjectLogEmbed } from "./writer";
@@ -54,10 +58,9 @@ export async function syncDailyNoteProjectLogs<
 
   let entries: ProjectLogEntry[];
   try {
-    entries = parseDailyNote({
+    entries = getProjectLogEntries(parseDailyNoteGrammar({ content: dailyContent }), {
       date,
       relativePath: dailyPath,
-      content: dailyContent,
       warnings: report.warnings,
     });
   } catch (error) {

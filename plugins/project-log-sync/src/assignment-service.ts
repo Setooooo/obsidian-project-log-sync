@@ -1,10 +1,10 @@
 import {
-  applyDailyAssignments,
-  parseDailyAssignments,
+  applyDailyNoteAssignments,
+  getAssignmentEntries,
+  normalizeProjectName,
+  parseDailyNoteGrammar,
   type DailyAssignmentEntry,
-  type DailyAssignmentState,
-} from "./assignment";
-import { normalizeProjectName } from "./daily-note-rules";
+} from "./daily-note-grammar";
 import type { ProjectLogSyncPreview } from "./preview";
 import type { ProjectLogSyncSettings } from "./settings";
 import {
@@ -43,6 +43,15 @@ type AssignmentApp = {
 
 export interface AssignmentState extends DailyAssignmentState {
   originalContent: string;
+}
+
+export interface DailyAssignmentState {
+  selectedDate: string | null;
+  filePath: string | null;
+  entries: DailyAssignmentEntry[];
+  projectOptions: string[];
+  errors: string[];
+  isDirty: boolean;
 }
 
 export interface ResolveInitialDailyFileOptions {
@@ -103,7 +112,7 @@ export async function loadAssignmentState({
 
   try {
     const originalContent = await app.vault.read(file);
-    const entries = parseDailyAssignments({ content: originalContent });
+    const entries = getAssignmentEntries(parseDailyNoteGrammar({ content: originalContent }));
     return {
       selectedDate: file.basename,
       filePath: file.path,
@@ -163,7 +172,7 @@ export async function applyAssignmentState({
       throw new Error("Daily note changed outside the assignment panel. Reload before applying.");
     }
 
-    return applyDailyAssignments({
+    return applyDailyNoteAssignments({
       originalContent: currentContent,
       entries,
     });
@@ -182,7 +191,7 @@ export async function previewAssignmentStateAndSync({
     throw new Error("Daily note changed outside the assignment panel. Reload before applying.");
   }
 
-  const nextContent = applyDailyAssignments({
+  const nextContent = applyDailyNoteAssignments({
     originalContent: currentContent,
     entries,
   });

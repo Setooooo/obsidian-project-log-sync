@@ -11,3 +11,7 @@ A projection of Daily Note Grammar for project-log sync. It contains the Daily N
 ## Assignment Entry
 
 A projection of Daily Note Grammar for the assignment panel. It contains editable projects, body preview text, legacy status, and line metadata required to apply assignments back to the original Daily Note without rewriting unrelated body text.
+
+## Assignment Commit
+
+The module that owns the assignment panel commit transaction. It checks for external Daily Note changes, applies Assignment Entry edits back to the Daily Note, produces the preview projection, and runs project-log sync from the committed Daily Note content.

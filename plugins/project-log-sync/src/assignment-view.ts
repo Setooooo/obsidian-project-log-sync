@@ -4,12 +4,14 @@ import {
   type WorkspaceLeaf,
 } from "obsidian";
 import type ProjectLogSyncPlugin from "./main";
+import {
+  applyAssignmentCommit,
+  previewAssignmentCommit,
+} from "./assignment-commit";
 import { PROJECT_LOG_ASSIGNMENT_VIEW_TYPE } from "./assignment-constants";
 import {
-  applyAssignmentStateAndSync,
   getDailyFiles,
   loadAssignmentState,
-  previewAssignmentStateAndSync,
   resolveInitialDailyFile,
 } from "./assignment-service";
 import { getAssignmentRenderPlan } from "./assignment-render";
@@ -166,7 +168,7 @@ export class ProjectLogAssignmentView extends ItemView {
     this.render();
 
     try {
-      const preview = await previewAssignmentStateAndSync({
+      const preview = await previewAssignmentCommit({
         app: this.plugin.app,
         file: selectedFile,
         originalContent: assignment.originalContent,
@@ -180,7 +182,7 @@ export class ProjectLogAssignmentView extends ItemView {
         return;
       }
 
-      const report = await applyAssignmentStateAndSync({
+      const report = await applyAssignmentCommit({
         app: this.plugin.app,
         file: selectedFile,
         originalContent: assignment.originalContent,

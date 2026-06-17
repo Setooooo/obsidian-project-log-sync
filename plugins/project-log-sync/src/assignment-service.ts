@@ -1,17 +1,10 @@
 import {
-  applyDailyNoteAssignments,
   getAssignmentEntries,
   normalizeProjectName,
   parseDailyNoteGrammar,
   type DailyAssignmentEntry,
 } from "./daily-note-grammar";
-import type { ProjectLogSyncPreview } from "./preview";
 import type { ProjectLogSyncSettings } from "./settings";
-import {
-  syncDailyNoteContent,
-  syncCurrentDailyNote,
-  type ProjectLogSyncReport,
-} from "./sync";
 import { isDateString, joinVaultPath } from "./vault-path";
 
 type VaultFile = {
@@ -29,10 +22,6 @@ type VaultEntry = {
 
 type AssignmentVault = {
   read(file: VaultFile): Promise<string>;
-  create(path: string, content: string): Promise<VaultFile>;
-  process(file: VaultFile, updater: (content: string) => string): Promise<string>;
-  createFolder(path: string): Promise<unknown>;
-  getAbstractFileByPath(path: string): VaultEntry | null;
   getAllLoadedFiles(): VaultEntry[];
   getMarkdownFiles(): VaultFile[];
 };
@@ -72,21 +61,6 @@ export interface ScanProjectOptionsOptions {
   settings: ProjectLogSyncSettings;
   manualProjects: string[];
 }
-
-export interface ApplyAssignmentStateOptions {
-  app: AssignmentApp;
-  file: VaultFile;
-  originalContent: string;
-  entries: DailyAssignmentEntry[];
-}
-
-export interface ApplyAssignmentStateAndSyncOptions
-  extends ApplyAssignmentStateOptions {
-  settings: ProjectLogSyncSettings;
-}
-
-export interface PreviewAssignmentStateAndSyncOptions
-  extends ApplyAssignmentStateAndSyncOptions {}
 
 export function resolveInitialDailyFile({
   app,
@@ -159,81 +133,6 @@ export function scanProjectOptions({
   }
 
   return [...projectNames].sort((a, b) => a.localeCompare(b));
-}
-
-export async function applyAssignmentState({
-  app,
-  file,
-  originalContent,
-  entries,
-}: ApplyAssignmentStateOptions): Promise<string> {
-  return app.vault.process(file, (currentContent) => {
-    if (currentContent !== originalContent) {
-      throw new Error("Daily note changed outside the assignment panel. Reload before applying.");
-    }
-
-    return applyDailyNoteAssignments({
-      originalContent: currentContent,
-      entries,
-    });
-  });
-}
-
-export async function previewAssignmentStateAndSync({
-  app,
-  file,
-  originalContent,
-  entries,
-  settings,
-}: PreviewAssignmentStateAndSyncOptions): Promise<ProjectLogSyncPreview> {
-  const currentContent = await app.vault.read(file);
-  if (currentContent !== originalContent) {
-    throw new Error("Daily note changed outside the assignment panel. Reload before applying.");
-  }
-
-  const nextContent = applyDailyNoteAssignments({
-    originalContent: currentContent,
-    entries,
-  });
-  const report = await syncDailyNoteContent({
-    app,
-    file,
-    dailyContent: nextContent,
-    settings,
-    dryRun: true,
-  });
-
-  return {
-    dailyNoteChange:
-      nextContent !== currentContent
-        ? {
-            path: file.path,
-            action: "update",
-          }
-        : undefined,
-    report,
-  };
-}
-
-export async function applyAssignmentStateAndSync({
-  app,
-  file,
-  originalContent,
-  entries,
-  settings,
-}: ApplyAssignmentStateAndSyncOptions): Promise<ProjectLogSyncReport> {
-  await applyAssignmentState({
-    app,
-    file,
-    originalContent,
-    entries,
-  });
-
-  return syncCurrentDailyNote({
-    app,
-    activeFile: file,
-    settings,
-  });
 }
 
 export function getDailyFiles(app: AssignmentApp, settings: ProjectLogSyncSettings): VaultFile[] {

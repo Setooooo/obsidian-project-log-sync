@@ -21,7 +21,7 @@ import {
   type AssignmentViewFile,
   type AssignmentViewState,
 } from "./assignment-view-state";
-import { confirmProjectLogSyncPreview } from "./preview";
+import { confirmProjectLogSyncPreview } from "./preview-modal";
 
 export class ProjectLogAssignmentView extends ItemView {
   private viewState: AssignmentViewState = createAssignmentViewState();

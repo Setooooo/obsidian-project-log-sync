@@ -2,7 +2,7 @@ import { Notice, Plugin, type Vault, type WorkspaceLeaf } from "obsidian";
 import { ProjectLogAssignmentView } from "./assignment-view";
 import { registerProjectLogAssignmentPanel } from "./assignment-registration";
 import { formatSyncNotice } from "./notice";
-import { confirmProjectLogSyncPreview } from "./preview";
+import { confirmProjectLogSyncPreview } from "./preview-modal";
 import {
   DEFAULT_SETTINGS,
   ProjectLogSyncSettingTab,

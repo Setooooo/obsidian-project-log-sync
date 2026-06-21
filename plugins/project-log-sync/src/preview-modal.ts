@@ -1,8 +1,8 @@
 import { ButtonComponent, Modal, type App } from "obsidian";
 import {
-  canConfirmProjectLogSyncPreview,
-  getProjectLogSyncPreviewSummary,
+  getProjectLogSyncPreviewProjection,
   type ProjectLogSyncPreview,
+  type ProjectLogSyncPreviewProjection,
 } from "./preview";
 
 export async function confirmProjectLogSyncPreview(
@@ -27,7 +27,8 @@ export async function confirmProjectLogSyncPreview(
         this.contentEl.empty();
         this.contentEl.addClass("project-log-sync-preview");
 
-        renderPreviewContent(this.contentEl, preview);
+        const projection = getProjectLogSyncPreviewProjection(preview);
+        renderPreviewContent(this.contentEl, projection);
 
         const actionsEl = this.contentEl.createEl("div", {
           cls: "project-log-sync-preview-actions",
@@ -44,9 +45,9 @@ export async function confirmProjectLogSyncPreview(
           .setButtonText("Apply")
           .setIcon("check")
           .setCta()
-          .setDisabled(!canConfirmProjectLogSyncPreview(preview))
+          .setDisabled(!projection.canConfirm)
           .onClick(() => {
-            if (!canConfirmProjectLogSyncPreview(preview)) {
+            if (!projection.canConfirm) {
               return;
             }
 
@@ -67,40 +68,30 @@ export async function confirmProjectLogSyncPreview(
 
 function renderPreviewContent(
   containerEl: HTMLElement,
-  preview: ProjectLogSyncPreview,
+  projection: ProjectLogSyncPreviewProjection,
 ): void {
-  const summary = getProjectLogSyncPreviewSummary(preview);
   const summaryEl = containerEl.createEl("div", {
     cls: "project-log-sync-preview-summary",
   });
 
-  renderSummaryItem(summaryEl, "Daily note", summary.dailyNoteUpdates);
-  renderSummaryItem(summaryEl, "Create", summary.created);
-  renderSummaryItem(summaryEl, "Update", summary.updated);
-  renderSummaryItem(summaryEl, "Unchanged", summary.unchanged);
-  renderSummaryItem(summaryEl, "Skipped", summary.skipped);
-  renderSummaryItem(summaryEl, "Warnings", summary.warnings);
-  renderSummaryItem(summaryEl, "Errors", summary.errors);
+  renderSummaryItem(summaryEl, "Daily note", projection.summary.dailyNoteUpdates);
+  renderSummaryItem(summaryEl, "Create", projection.summary.created);
+  renderSummaryItem(summaryEl, "Update", projection.summary.updated);
+  renderSummaryItem(summaryEl, "Unchanged", projection.summary.unchanged);
+  renderSummaryItem(summaryEl, "Skipped", projection.summary.skipped);
+  renderSummaryItem(summaryEl, "Warnings", projection.summary.warnings);
+  renderSummaryItem(summaryEl, "Errors", projection.summary.errors);
 
-  if (!canConfirmProjectLogSyncPreview(preview)) {
+  if (projection.disabledReason) {
     containerEl.createEl("p", {
       cls: "project-log-sync-preview-note",
-      text:
-        summary.errors > 0
-          ? "Resolve errors before applying."
-          : "There are no file changes to apply.",
+      text: projection.disabledReason,
     });
   }
 
-  if (preview.dailyNoteChange) {
-    renderPathSection(containerEl, "Daily note update", [preview.dailyNoteChange.path]);
+  for (const section of projection.sections) {
+    renderSection(containerEl, section.title, section.items);
   }
-  renderPathSection(containerEl, "Project logs to create", preview.report.created);
-  renderPathSection(containerEl, "Project logs to update", preview.report.updated);
-  renderPathSection(containerEl, "Unchanged project logs", preview.report.unchanged);
-  renderMessageSection(containerEl, "Skipped", preview.report.skipped);
-  renderMessageSection(containerEl, "Warnings", preview.report.warnings);
-  renderMessageSection(containerEl, "Errors", preview.report.errors);
 }
 
 function renderSummaryItem(
@@ -113,34 +104,6 @@ function renderSummaryItem(
   });
   itemEl.createEl("span", { text: label });
   itemEl.createEl("strong", { text: String(count) });
-}
-
-function renderPathSection(
-  containerEl: HTMLElement,
-  title: string,
-  paths: string[],
-): void {
-  if (paths.length === 0) {
-    return;
-  }
-
-  renderSection(containerEl, title, paths);
-}
-
-function renderMessageSection(
-  containerEl: HTMLElement,
-  title: string,
-  messages: { path: string; message: string }[],
-): void {
-  if (messages.length === 0) {
-    return;
-  }
-
-  renderSection(
-    containerEl,
-    title,
-    messages.map(({ path, message }) => (path.length > 0 ? `${path}: ${message}` : message)),
-  );
 }
 
 function renderSection(

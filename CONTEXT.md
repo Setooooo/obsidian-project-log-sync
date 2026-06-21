@@ -15,3 +15,7 @@ A projection of Daily Note Grammar for the assignment panel. It contains editabl
 ## Assignment Commit
 
 The module that owns the assignment panel commit transaction. It checks for external Daily Note changes, applies Assignment Entry edits back to the Daily Note, produces the preview projection, and runs project-log sync from the committed Daily Note content.
+
+## Project Log Sync Preview Projection
+
+The module that turns a Project Log Sync preview into confirmation language. It owns summary counts, confirmability, disabled reasons, and rendered sections so command sync, Assignment Commit, and preview rendering do not need to know the ProjectLogSyncReport field layout.

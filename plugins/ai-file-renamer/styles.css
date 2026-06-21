@@ -1,0 +1,27 @@
+.ai-file-renamer-modal .ai-file-renamer-path {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  word-break: break-all;
+}
+
+.ai-file-renamer-modal .ai-file-renamer-warning,
+.ai-file-renamer-modal .ai-file-renamer-error {
+  margin-top: 8px;
+  font-size: var(--font-ui-small);
+}
+
+.ai-file-renamer-modal .ai-file-renamer-warning {
+  color: var(--text-warning);
+}
+
+.ai-file-renamer-modal .ai-file-renamer-error {
+  color: var(--text-error);
+}
+
+.ai-file-renamer-modal .ai-file-renamer-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+

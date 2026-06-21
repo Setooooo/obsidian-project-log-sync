@@ -13,8 +13,10 @@
     "types": ["node"]
   },
   "include": [
+    "plugins/ai-file-renamer/src/**/*.ts",
     "plugins/project-log-sync/src/**/*.ts",
     "scripts/**/*.ts",
+    "tests/plugin-ai-file-renamer/**/*.ts",
     "tests/plugin-project-log-sync/**/*.ts"
   ]
 }

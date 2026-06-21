@@ -8,7 +8,7 @@
     "dev:plugin": "node esbuild.config.mjs",
     "test": "npm run test:cli && npm run test:plugin",
     "test:cli": "tsx --test tests/project-log-sync/*.test.mjs",
-    "test:plugin": "tsx --test tests/plugin-project-log-sync/*.test.ts",
+    "test:plugin": "tsx --test tests/plugin-project-log-sync/*.test.ts tests/plugin-ai-file-renamer/*.test.ts",
     "sync:logs": "tsx scripts/sync-project-logs.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -1,0 +1,10 @@
+{
+  "id": "ai-file-renamer",
+  "name": "AI File Renamer",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Suggest and apply note filenames using an AI model.",
+  "author": "YandongHe",
+  "isDesktopOnly": false
+}
+
